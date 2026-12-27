@@ -153,6 +153,8 @@ describe("lootDropRecorder (§4.2)", () => {
     expect(room.lootPool.length).toBe(0);
     expect(db.loadUnassignedLoot(runId).length).toBe(0);
     expect(broadcasts.some((b) => b.type === "lootFound")).toBe(false);
+    // The seeder refuses an id that another dimension owns, which would break later test files.
+    db.db.prepare("DELETE FROM items WHERE id = ? AND dimension_id = ?").run("abilitytest", 8202);
   });
 });
 
