@@ -14,7 +14,6 @@ function fakeSocket(data: SocketData): { ws: ServerWebSocket<SocketData>; sent: 
   const ws = {
     data,
     readyState: 1,
-    remoteAddress: "127.0.0.1",
     send(payload: string) {
       sent.push(JSON.parse(payload) as ServerEnvelope);
       return payload.length;
@@ -29,6 +28,7 @@ describe("login vs joinRoom race (§4.4 AUTH_IN_ROOM across the verify await)", 
 
     const guest = accounts.resolveGuestAccount("race-login-dev");
     const { ws, sent } = fakeSocket({
+      address: "127.0.0.1",
       clientId: "race-login-dev",
       sessionToken: "",
       roomCode: null, // at HOME: pre-await AUTH_IN_ROOM guard passes

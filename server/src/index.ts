@@ -52,6 +52,7 @@ import {
   seatIdForIndex,
 } from "./room.js";
 import type { Room, Seat, SocketData } from "./room.js";
+import { clientAddress } from "./client-address.js";
 import {
   disposeRoom,
   broadcastRoomState,
@@ -1258,8 +1259,9 @@ export const server = Bun.serve({
     if (url.pathname === "/ws") {
       // Identity comes from the `hello` message, never from query params (ruling R22). `?dim=` is
       // tolerated only as an asset-preload hint and ignored for identity here.
+      const address = clientAddress(server.requestIP(req)!.address, req.headers.get("x-forwarded-for"));
       const upgraded = server.upgrade(req, {
-        data: { clientId: "", sessionToken: "", roomCode: null, seatId: null, seq: 0, accountId: null, authToken: null } as SocketData,
+        data: { address, clientId: "", sessionToken: "", roomCode: null, seatId: null, seq: 0, accountId: null, authToken: null } satisfies SocketData,
       });
       if (!upgraded)
         return new Response("WebSocket upgrade failed", { status: 400 });
@@ -1358,10 +1360,6 @@ export const server = Bun.serve({
   },
 
   websocket: {
-    open(ws: ServerWebSocket<SocketData>) {
-      ws.data = { clientId: "", sessionToken: "", roomCode: null, seatId: null, seq: 0, accountId: null, authToken: null };
-    },
-
     message(ws: ServerWebSocket<SocketData>, raw: string | Buffer) {
       let msg: ClientMessage;
       try {

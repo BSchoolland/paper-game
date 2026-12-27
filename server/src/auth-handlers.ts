@@ -76,7 +76,7 @@ function allowAuthAttempt(ws: ServerWebSocket<SocketData>): boolean {
   authAttempts.set(ws, recent);
   if (recent.length >= AUTH_ATTEMPT_LIMIT) return false;
   recent.push(now);
-  return addressAuthLimiter.allow(ws.remoteAddress);
+  return addressAuthLimiter.allow(ws.data.address);
 }
 
 export interface AccountResolution {
@@ -111,7 +111,7 @@ export function resolveConnectionAccount(
   if (!accountId) {
     let guest = findGuestAccount(ws.data.clientId);
     if (!guest) {
-      if (!guestMintLimiter.allow(ws.remoteAddress)) {
+      if (!guestMintLimiter.allow(ws.data.address)) {
         throw new AccountError("RATE_LIMITED", "Too many new connections from this address; try again later");
       }
       guest = resolveGuestAccount(ws.data.clientId);

@@ -42,6 +42,8 @@ type Timer = ReturnType<typeof setTimeout>;
 /** Slimmed per-connection data (DESIGN §2.3). Identity is set in the `hello` handler — never from
  *  query params (ruling R22). */
 export interface SocketData {
+  /** Visitor address, the key for per-address rate limits. */
+  readonly address: string;
   clientId: ClientId;
   sessionToken: SessionToken;
   roomCode: RoomCode | null;
